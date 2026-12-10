@@ -1,0 +1,17 @@
+{
+  "fault_line": "L114",
+  "closed_tie_switch": "Sw7",
+  "converged": true,
+  "radial": true,
+  "energized_buses": 130,
+  "closed_edges": 129,
+  "energized_nodes": 274,
+  "min_pu": 0.962,
+  "min_bus": "65.1",
+  "max_pu": 1.0466,
+  "max_bus": "83.2",
+  "voltage_pass": true,
+  "violation_count": 0,
+  "violations_sample": [],
+  "passed": true
+}

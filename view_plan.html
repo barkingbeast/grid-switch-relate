@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>IEEE 123-Node Switch Safety Pre-Screener | Relate Cypher</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #101419;
+      --panel-alt: #141a21;
+      --border: #232b36;
+      --border-hi: #344050;
+      --text: #dce3ec;
+      --muted: #7c899b;
+      --green: #22c55e;
+      --green-dim: rgba(34, 197, 94, 0.14);
+      --red: #ef4444;
+      --red-muted: #993939;
+      --red-dim: rgba(239, 68, 68, 0.12);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --cyan: #38bdf8;
+      --cyan-dim: rgba(56, 189, 248, 0.12);
+      --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.45;
+      overflow: hidden;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: 42px 1fr 28px;
+      height: 100vh;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+    .pill {
+      padding: 2px 7px;
+      border: 1px solid var(--border-hi);
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .pill.ro { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+    .controls { display: flex; gap: 6px; align-items: center; }
+    button, .file-btn {
+      background: var(--panel-alt);
+      color: var(--text);
+      border: 1px solid var(--border-hi);
+      padding: 4px 9px;
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    button:hover, .file-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    button.active { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+    input[type="file"] { display: none; }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      min-height: 0;
+    }
+    .canvas-pane {
+      position: relative;
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+    }
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      user-select: none;
+    }
+    svg:active { cursor: grabbing; }
+    .legend {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(16, 20, 25, 0.92);
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      gap: 4px 16px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .leg-item { display: flex; align-items: center; gap: 6px; }
+    .swatch { width: 16px; height: 2px; display: inline-block; }
+    .swatch.win { background: var(--green); height: 3px; }
+    .swatch.rej { background: var(--red); border-top: 1px dashed var(--red); }
+    .swatch.fault { border-top: 2px dashed var(--amber); height: 0; }
+    .swatch.base { background: #3b4b5e; }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      background: #0d1117;
+      border: 1px solid var(--border-hi);
+      padding: 6px 9px;
+      font-size: 11px;
+      z-index: 10;
+      max-width: 280px;
+    }
+
+    .side-pane {
+      display: flex;
+      flex-direction: column;
+      background: var(--panel);
+      overflow-y: auto;
+      padding: 12px;
+      gap: 12px;
+    }
+    .section-title {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .stat {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 8px;
+    }
+    .stat .k { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .stat .v { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .stat .v.amber { color: var(--amber); }
+    .stat .v.green { color: var(--green); }
+    .banner {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+    }
+    .banner.warn { border-color: var(--amber); background: var(--amber-dim); }
+    .banner.ok { border-color: var(--green); background: var(--green-dim); }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .cards-compare {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .card {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .card:hover { border-color: var(--border-hi); }
+    .card.winner { border-color: var(--green); }
+    .card.rejected { border-color: var(--red-muted); }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 5px;
+    }
+    .sw-name { font-size: 14px; font-weight: 700; }
+    .tag {
+      font-size: 9px;
+      padding: 2px 5px;
+      border: 1px solid;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .tag.win { color: var(--green); border-color: var(--green); background: var(--green-dim); }
+    .tag.rej { color: var(--red); border-color: var(--red); background: var(--red-dim); }
+    .kv { display: flex; justify-content: space-between; font-size: 11px; }
+    .kv .k { color: var(--muted); }
+    .kv .v.pos { color: var(--green); font-weight: 700; }
+    .kv .v.neg { color: var(--red); font-weight: 700; }
+    .kv .v.strike { text-decoration: line-through; color: var(--red); }
+    .path-preview {
+      font-size: 10px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 5px;
+      word-break: break-word;
+    }
+    .timings {
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      padding: 8px 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .t-item .k { font-size: 10px; color: var(--muted); }
+    .t-item .v { font-size: 12px; color: var(--cyan); font-weight: 700; }
+
+    footer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    @media (max-width: 1120px) {
+      main { grid-template-columns: 1fr 400px; }
+      .cards-compare { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span>IEEE 123-NODE SWITCHING SAFETY PRE-SCREENER</span>
+      <span class="pill ro">READ-ONLY CYPHER</span>
+      <span class="pill" id="db-pill">ieee123.rl</span>
+    </div>
+    <div class="controls">
+      <button id="btn-all" class="active" onclick="setLayer('all')">ALL PATHS</button>
+      <button id="btn-win" onclick="setLayer('winner')">WINNER ONLY</button>
+      <button id="btn-rej" onclick="setLayer('rejected')">REJECTED ONLY</button>
+      <button onclick="zoomBy(1.25)">[+]</button>
+      <button onclick="zoomBy(0.8)">[-]</button>
+      <button onclick="resetView()">[FIT]</button>
+      <label class="file-btn">LOAD JSON<input type="file" id="file-input" accept=".json" /></label>
+    </div>
+  </header>
+
+  <main>
+    <div class="canvas-pane" id="canvas-pane">
+      <svg id="grid-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="tooltip" id="tooltip"></div>
+      <div class="legend">
+        <div class="leg-item"><span class="swatch win"></span><span>LEGAL WINNER PATH</span></div>
+        <div class="leg-item"><span class="swatch rej"></span><span>REJECTED (STRUCK)</span></div>
+        <div class="leg-item"><span class="swatch fault"></span><span>FAULTED LINE</span></div>
+        <div class="leg-item"><span class="swatch base"></span><span>INTACT RADIAL LINE</span></div>
+      </div>
+    </div>
+
+    <aside class="side-pane">
+      <div>
+        <div class="section-title">Q1 // Outage Blast Radius</div>
+        <div class="summary-grid">
+          <div class="stat"><div class="k">Isolated Buses</div><div class="v amber" id="st-buses">-</div></div>
+          <div class="stat"><div class="k">Island Load</div><div class="v amber" id="st-kva">-</div></div>
+          <div class="stat"><div class="k">Target Bus</div><div class="v" id="st-target">-</div></div>
+        </div>
+      </div>
+
+      <div class="banner warn" id="crit-banner">
+        <span>CRITICAL LOAD DARK</span>
+        <strong id="crit-name">-</strong>
+      </div>
+
+      <div class="banner ok" id="audit-banner">
+        <span>Q4 // ISLAND LATERAL LOTO AUDIT</span>
+        <strong id="audit-status">-</strong>
+      </div>
+
+      <div>
+        <div class="section-title">Q2 + Q3 // Candidate Tie-Switch Comparison (Click to Focus)</div>
+        <div class="cards-compare" id="cards"></div>
+      </div>
+
+      <div>
+        <div class="section-title">Relate Cypher Execution Latency</div>
+        <div class="timings" id="timings"></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span id="source-status">SOURCE: INITIALIZING...</span>
+    <span>PAN: DRAG | ZOOM: WHEEL | ZERO EXTERNAL DEPS</span>
+  </footer>
+</div>
+
+<script id="plan-data" type="application/json">{"database": "ieee123.rl", "target_bus_id": "47", "blast_radius": {"isolated_buses": 18, "total_island_kva": 891.9, "dark_critical_loads": ["Mercy General Hospital"]}, "winner": [{"tie_switch": "Sw7", "hops": 26, "remaining_headroom_kva": 484.8, "restoration_path": ["150", "150r", "149", "1", "7", "8", "13", "152", "52", "53", "54", "57", "60", "160", "160r", "67", "97", "197", "101", "105", "108", "300", "151", "51", "50", "49", "47"]}], "rejected": [{"tie_switch": "Sw10", "hops": 16, "rejection_reason": "LOTO_BLOCKED", "blocked_buses": ["250"], "blocking_tags": ["LOTO-412"], "margin_kva": 843.1, "path_buses": ["150", "150r", "149", "1", "7", "8", "13", "18", "21", "23", "25", "28", "29", "30", "250", "48", "47"]}, {"tie_switch": "Sw9", "hops": 22, "rejection_reason": "THERMAL_OVERLOAD", "blocked_buses": [], "blocking_tags": [], "margin_kva": -85.7, "path_buses": ["150", "150r", "149", "1", "7", "8", "13", "152", "52", "53", "54", "57", "60", "62", "63", "64", "65", "66", "41", "40", "42", "44", "47"]}], "loto_audit": [], "timings_ms": {"Q1": 176.205, "Q2": 2.556, "Q3": 3.006, "Q4": 6.699}, "nodes": [{"id": "1", "x": 700.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "10", "x": 1450.0, "y": 2150.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "100", "x": 4650.0, "y": 2100.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "101", "x": 3525.0, "y": 2450.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "102", "x": 3750.0, "y": 2450.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "103", "x": 4075.0, "y": 2450.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "104", "x": 4775.0, "y": 2450.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "105", "x": 3525.0, "y": 2725.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "106", "x": 3750.0, "y": 2725.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "107", "x": 4325.0, "y": 2725.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "108", "x": 3525.0, "y": 3050.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "109", "x": 3975.0, "y": 3050.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "11", "x": 950.0, "y": 2150.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "110", "x": 4275.0, "y": 3050.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "111", "x": 4275.0, "y": 3625.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "112", "x": 4275.0, "y": 2925.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "113", "x": 4800.0, "y": 2925.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "114", "x": 5125.0, "y": 2925.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "12", "x": 1200.0, "y": 1275.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "13", "x": 1500.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "135", "x": 1600.0, "y": 2325.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NE_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "14", "x": 1200.0, "y": 2150.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "149", "x": 300.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "15", "x": 1500.0, "y": 1250.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "150", "x": 100.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "SUB", "is_substation": true, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "150r", "x": 100.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "151", "x": 3187.0, "y": 3928.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "152", "x": 1600.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "16", "x": 1500.0, "y": 875.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "160", "x": 3175.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "160r", "x": 3175.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "17", "x": 1850.0, "y": 1250.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "18", "x": 1500.0, "y": 2325.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "19", "x": 1250.0, "y": 2325.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "197", "x": 3525.0, "y": 2200.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "2", "x": 700.0, "y": 1675.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "20", "x": 925.0, "y": 2325.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "21", "x": 1500.0, "y": 2625.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "22", "x": 975.0, "y": 2625.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "23", "x": 1500.0, "y": 2875.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "24", "x": 950.0, "y": 2875.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "25", "x": 1500.0, "y": 3150.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "250", "x": 2050.0, "y": 3650.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": "LOTO-412", "loto_crew": "CREW-07", "loto_reason": "Pole-top switch clearance at Bus 250"}, {"id": "25r", "x": 1500.0, "y": 3150.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "26", "x": 1150.0, "y": 3150.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "27", "x": 875.0, "y": 3150.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "28", "x": 1500.0, "y": 3350.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "29", "x": 1500.0, "y": 3650.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "3", "x": 700.0, "y": 1250.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "30", "x": 1850.0, "y": 3650.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "300", "x": 3245.0, "y": 4010.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "31", "x": 1150.0, "y": 3375.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "32", "x": 1150.0, "y": 3675.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "33", "x": 875.0, "y": 3650.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NW_FEEDER", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "34", "x": 1500.0, "y": 1350.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "35", "x": 1975.0, "y": 2325.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "36", "x": 2075.0, "y": 2000.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "37", "x": 1775.0, "y": 2000.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "38", "x": 2325.0, "y": 2000.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "39", "x": 2650.0, "y": 2000.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "4", "x": 700.0, "y": 1050.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "40", "x": 1975.0, "y": 2575.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "41", "x": 2300.0, "y": 2575.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "42", "x": 1975.0, "y": 2825.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "43", "x": 2475.0, "y": 2825.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "44", "x": 1975.0, "y": 3025.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "45", "x": 2175.0, "y": 3025.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "450", "x": 5450.0, "y": 2100.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "46", "x": 2475.0, "y": 3025.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "47", "x": 1975.0, "y": 3275.0, "kv_base": 4.16, "load_kva": 129.035, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": "Mercy General Hospital", "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "48", "x": 1825.0, "y": 3275.0, "kv_base": 4.16, "load_kva": 258.07, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "49", "x": 2225.0, "y": 3275.0, "kv_base": 4.16, "load_kva": 169.346, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "5", "x": 1025.0, "y": 1250.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "50", "x": 2475.0, "y": 3275.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "51", "x": 2725.0, "y": 3275.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "NE_FEEDER", "is_substation": false, "energized": false, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "52", "x": 2000.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "53", "x": 2200.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "54", "x": 2325.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "55", "x": 2600.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "56", "x": 2875.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "57", "x": 2325.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "58", "x": 2075.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "59", "x": 1825.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "6", "x": 1275.0, "y": 1150.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "60", "x": 3075.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "61", "x": 3075.0, "y": 1300.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "610", "x": 3275.0, "y": 1300.0, "kv_base": 0.48, "load_kva": 0.0, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "61s", "x": 3175.0, "y": 1300.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "62", "x": 3075.0, "y": 2100.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "63", "x": 3075.0, "y": 2275.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "64", "x": 3075.0, "y": 2625.0, "kv_base": 4.16, "load_kva": 82.765, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "65", "x": 2650.0, "y": 2625.0, "kv_base": 4.16, "load_kva": 172.047, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "66", "x": 2650.0, "y": 2300.0, "kv_base": 4.16, "load_kva": 82.765, "zone": "EAST_TRUNK", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "67", "x": 3525.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "68", "x": 3725.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "69", "x": 4000.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "7", "x": 1000.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "70", "x": 4325.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "71", "x": 4600.0, "y": 1850.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "72", "x": 3525.0, "y": 1575.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "73", "x": 3800.0, "y": 1575.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "74", "x": 4150.0, "y": 1575.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "75", "x": 4550.0, "y": 1575.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "76", "x": 3525.0, "y": 1375.0, "kv_base": 4.16, "load_kva": 304.05, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "77", "x": 3925.0, "y": 1375.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "78", "x": 4025.0, "y": 1375.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "79", "x": 4250.0, "y": 1375.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "8", "x": 1200.0, "y": 1500.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "80", "x": 4025.0, "y": 900.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "81", "x": 4025.0, "y": 425.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "82", "x": 4025.0, "y": 175.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "83", "x": 4275.0, "y": 175.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "84", "x": 4700.0, "y": 425.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "85", "x": 4700.0, "y": 900.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "86", "x": 3255.0, "y": 725.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "87", "x": 3050.0, "y": 1125.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "88", "x": 2950.0, "y": 1300.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "89", "x": 2775.0, "y": 1125.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "9", "x": 1200.0, "y": 1725.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "90", "x": 2775.0, "y": 900.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "91", "x": 2550.0, "y": 1125.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "92", "x": 2550.0, "y": 825.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "93", "x": 2325.0, "y": 1125.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "94", "x": 2325.0, "y": 850.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "95", "x": 2025.0, "y": 1125.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "96", "x": 2025.0, "y": 925.0, "kv_base": 4.16, "load_kva": 22.361, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "97", "x": 3525.0, "y": 2100.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "98", "x": 3800.0, "y": 2100.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "99", "x": 4350.0, "y": 2100.0, "kv_base": 4.16, "load_kva": 44.721, "zone": "EAST_ISLAND", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}, {"id": "9r", "x": 1200.0, "y": 1725.0, "kv_base": 4.16, "load_kva": 0.0, "zone": "SUB", "is_substation": false, "energized": true, "critical_load": null, "loto_id": null, "loto_crew": null, "loto_reason": null}], "edges": [{"id": "L1", "rel_type": "LINE", "source": "1", "target": "2", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 175.0}, {"id": "L10", "rel_type": "LINE", "source": "8", "target": "13", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 3657.752, "length_ft": 300.0}, {"id": "L100", "rel_type": "LINE", "source": "101", "target": "102", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 111.803, "length_ft": 225.0}, {"id": "L101", "rel_type": "LINE", "source": "101", "target": "105", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 245.967, "length_ft": 275.0}, {"id": "L102", "rel_type": "LINE", "source": "102", "target": "103", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 89.443, "length_ft": 325.0}, {"id": "L103", "rel_type": "LINE", "source": "103", "target": "104", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 700.0}, {"id": "L104", "rel_type": "LINE", "source": "105", "target": "106", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 89.443, "length_ft": 225.0}, {"id": "L105", "rel_type": "LINE", "source": "105", "target": "108", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 156.525, "length_ft": 325.0}, {"id": "L106", "rel_type": "LINE", "source": "106", "target": "107", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 575.0}, {"id": "L107", "rel_type": "LINE", "source": "108", "target": "109", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 156.525, "length_ft": 450.0}, {"id": "L108", "rel_type": "LINE", "source": "108", "target": "300", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 0.0, "length_ft": 1000.0}, {"id": "L109", "rel_type": "LINE", "source": "109", "target": "110", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 111.803, "length_ft": 300.0}, {"id": "L11", "rel_type": "LINE", "source": "9r", "target": "14", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 67.082, "length_ft": 425.0}, {"id": "L110", "rel_type": "LINE", "source": "110", "target": "111", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 575.0}, {"id": "L111", "rel_type": "LINE", "source": "110", "target": "112", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 89.443, "length_ft": 125.0}, {"id": "L112", "rel_type": "LINE", "source": "112", "target": "113", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 67.082, "length_ft": 525.0}, {"id": "L113", "rel_type": "LINE", "source": "113", "target": "114", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 325.0}, {"id": "L114", "rel_type": "LINE", "source": "135", "target": "35", "faulted": true, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 891.861, "length_ft": 375.0}, {"id": "L115", "rel_type": "LINE", "source": "149", "target": "1", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 3993.162, "length_ft": 400.0}, {"id": "L116", "rel_type": "LINE", "source": "152", "target": "52", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 2251.595, "length_ft": 400.0}, {"id": "L117", "rel_type": "LINE", "source": "160r", "target": "67", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 1623.33, "length_ft": 350.0}, {"id": "L118", "rel_type": "LINE", "source": "197", "target": "101", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 357.771, "length_ft": 250.0}, {"id": "L12", "rel_type": "LINE", "source": "13", "target": "34", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 111.803, "length_ft": 150.0}, {"id": "L13", "rel_type": "LINE", "source": "13", "target": "18", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 1294.353, "length_ft": 825.0}, {"id": "L14", "rel_type": "LINE", "source": "14", "target": "11", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 250.0}, {"id": "L15", "rel_type": "LINE", "source": "14", "target": "10", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 250.0}, {"id": "L16", "rel_type": "LINE", "source": "15", "target": "16", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 375.0}, {"id": "L17", "rel_type": "LINE", "source": "15", "target": "17", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 350.0}, {"id": "L18", "rel_type": "LINE", "source": "18", "target": "19", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 89.443, "length_ft": 250.0}, {"id": "L19", "rel_type": "LINE", "source": "18", "target": "21", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 313.05, "length_ft": 300.0}, {"id": "L2", "rel_type": "LINE", "source": "1", "target": "3", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 111.803, "length_ft": 250.0}, {"id": "L20", "rel_type": "LINE", "source": "19", "target": "20", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 325.0}, {"id": "L21", "rel_type": "LINE", "source": "21", "target": "22", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 525.0}, {"id": "L22", "rel_type": "LINE", "source": "21", "target": "23", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 268.328, "length_ft": 250.0}, {"id": "L23", "rel_type": "LINE", "source": "23", "target": "24", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 550.0}, {"id": "L24", "rel_type": "LINE", "source": "23", "target": "25", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 223.607, "length_ft": 275.0}, {"id": "L25", "rel_type": "LINE", "source": "25r", "target": "26", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 89.443, "length_ft": 350.0}, {"id": "L26", "rel_type": "LINE", "source": "25", "target": "28", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 134.164, "length_ft": 200.0}, {"id": "L27", "rel_type": "LINE", "source": "26", "target": "27", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 44.721, "length_ft": 275.0}, {"id": "L28", "rel_type": "LINE", "source": "26", "target": "31", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 225.0}, {"id": "L29", "rel_type": "LINE", "source": "27", "target": "33", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 500.0}, {"id": "L3", "rel_type": "LINE", "source": "1", "target": "7", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 3814.277, "length_ft": 300.0}, {"id": "L30", "rel_type": "LINE", "source": "28", "target": "29", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 89.443, "length_ft": 300.0}, {"id": "L31", "rel_type": "LINE", "source": "29", "target": "30", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 44.721, "length_ft": 350.0}, {"id": "L32", "rel_type": "LINE", "source": "30", "target": "250", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 0.0, "length_ft": 200.0}, {"id": "L33", "rel_type": "LINE", "source": "31", "target": "32", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 300.0}, {"id": "L34", "rel_type": "LINE", "source": "34", "target": "15", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 67.082, "length_ft": 100.0}, {"id": "L35", "rel_type": "LINE", "source": "35", "target": "36", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 89.443, "length_ft": 650.0}, {"id": "L36", "rel_type": "LINE", "source": "35", "target": "40", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 757.697, "length_ft": 250.0}, {"id": "L37", "rel_type": "LINE", "source": "36", "target": "37", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 300.0}, {"id": "L38", "rel_type": "LINE", "source": "36", "target": "38", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 250.0}, {"id": "L39", "rel_type": "LINE", "source": "38", "target": "39", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 325.0}, {"id": "L4", "rel_type": "LINE", "source": "3", "target": "4", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 200.0}, {"id": "L40", "rel_type": "LINE", "source": "40", "target": "41", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 325.0}, {"id": "L41", "rel_type": "LINE", "source": "40", "target": "42", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 735.336, "length_ft": 250.0}, {"id": "L42", "rel_type": "LINE", "source": "42", "target": "43", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 500.0}, {"id": "L43", "rel_type": "LINE", "source": "42", "target": "44", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 668.254, "length_ft": 200.0}, {"id": "L44", "rel_type": "LINE", "source": "44", "target": "45", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 200.0}, {"id": "L45", "rel_type": "LINE", "source": "44", "target": "47", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 623.533, "length_ft": 250.0}, {"id": "L46", "rel_type": "LINE", "source": "45", "target": "46", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 300.0}, {"id": "L47", "rel_type": "LINE", "source": "47", "target": "48", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 258.07, "length_ft": 150.0}, {"id": "L48", "rel_type": "LINE", "source": "47", "target": "49", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 236.428, "length_ft": 250.0}, {"id": "L49", "rel_type": "LINE", "source": "49", "target": "50", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 67.082, "length_ft": 250.0}, {"id": "L5", "rel_type": "LINE", "source": "3", "target": "5", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 67.082, "length_ft": 325.0}, {"id": "L50", "rel_type": "LINE", "source": "50", "target": "51", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 22.361, "length_ft": 250.0}, {"id": "L51", "rel_type": "LINE", "source": "51", "target": "151", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 0.0, "length_ft": 500.0}, {"id": "L52", "rel_type": "LINE", "source": "52", "target": "53", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 2206.874, "length_ft": 200.0}, {"id": "L53", "rel_type": "LINE", "source": "53", "target": "54", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 2162.152, "length_ft": 125.0}, {"id": "L54", "rel_type": "LINE", "source": "54", "target": "55", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 44.721, "length_ft": 275.0}, {"id": "L55", "rel_type": "LINE", "source": "54", "target": "57", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 2117.431, "length_ft": 350.0}, {"id": "L56", "rel_type": "LINE", "source": "55", "target": "56", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 22.361, "length_ft": 275.0}, {"id": "L57", "rel_type": "LINE", "source": "57", "target": "58", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 250.0}, {"id": "L58", "rel_type": "LINE", "source": "57", "target": "60", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 2072.71, "length_ft": 750.0}, {"id": "L59", "rel_type": "LINE", "source": "58", "target": "59", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 250.0}, {"id": "L6", "rel_type": "LINE", "source": "5", "target": "6", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 250.0}, {"id": "L60", "rel_type": "LINE", "source": "60", "target": "61", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 0.0, "length_ft": 550.0}, {"id": "L61", "rel_type": "LINE", "source": "60", "target": "62", "faulted": false, "status": null, "normal_state": null, "kva_limit": 1783.3, "current_kva": 427.019, "length_ft": 250.0}, {"id": "L62", "rel_type": "LINE", "source": "62", "target": "63", "faulted": false, "status": null, "normal_state": null, "kva_limit": 1783.3, "current_kva": 382.297, "length_ft": 175.0}, {"id": "L63", "rel_type": "LINE", "source": "63", "target": "64", "faulted": false, "status": null, "normal_state": null, "kva_limit": 1783.3, "current_kva": 337.576, "length_ft": 350.0}, {"id": "L64", "rel_type": "LINE", "source": "64", "target": "65", "faulted": false, "status": null, "normal_state": null, "kva_limit": 1783.3, "current_kva": 254.811, "length_ft": 425.0}, {"id": "L65", "rel_type": "LINE", "source": "65", "target": "66", "faulted": false, "status": null, "normal_state": null, "kva_limit": 1783.3, "current_kva": 82.765, "length_ft": 325.0}, {"id": "L66", "rel_type": "LINE", "source": "67", "target": "68", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 134.164, "length_ft": 200.0}, {"id": "L67", "rel_type": "LINE", "source": "67", "target": "72", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 997.231, "length_ft": 275.0}, {"id": "L68", "rel_type": "LINE", "source": "67", "target": "97", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 491.935, "length_ft": 250.0}, {"id": "L69", "rel_type": "LINE", "source": "68", "target": "69", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 111.803, "length_ft": 275.0}, {"id": "L7", "rel_type": "LINE", "source": "7", "target": "8", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 3791.916, "length_ft": 200.0}, {"id": "L70", "rel_type": "LINE", "source": "69", "target": "70", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 67.082, "length_ft": 325.0}, {"id": "L71", "rel_type": "LINE", "source": "70", "target": "71", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 275.0}, {"id": "L72", "rel_type": "LINE", "source": "72", "target": "73", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 134.164, "length_ft": 275.0}, {"id": "L73", "rel_type": "LINE", "source": "72", "target": "76", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 863.067, "length_ft": 200.0}, {"id": "L74", "rel_type": "LINE", "source": "73", "target": "74", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 89.443, "length_ft": 350.0}, {"id": "L75", "rel_type": "LINE", "source": "74", "target": "75", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 400.0}, {"id": "L76", "rel_type": "LINE", "source": "76", "target": "77", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 268.328, "length_ft": 400.0}, {"id": "L77", "rel_type": "LINE", "source": "76", "target": "86", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 290.689, "length_ft": 700.0}, {"id": "L78", "rel_type": "LINE", "source": "77", "target": "78", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 223.607, "length_ft": 100.0}, {"id": "L79", "rel_type": "LINE", "source": "78", "target": "79", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 44.721, "length_ft": 225.0}, {"id": "L8", "rel_type": "LINE", "source": "8", "target": "12", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 225.0}, {"id": "L80", "rel_type": "LINE", "source": "78", "target": "80", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 178.885, "length_ft": 475.0}, {"id": "L81", "rel_type": "LINE", "source": "80", "target": "81", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 134.164, "length_ft": 175.0}, {"id": "L82", "rel_type": "LINE", "source": "81", "target": "82", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 67.082, "length_ft": 250.0}, {"id": "L83", "rel_type": "LINE", "source": "81", "target": "84", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 67.082, "length_ft": 675.0}, {"id": "L84", "rel_type": "LINE", "source": "82", "target": "83", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 22.361, "length_ft": 250.0}, {"id": "L85", "rel_type": "LINE", "source": "84", "target": "85", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 475.0}, {"id": "L86", "rel_type": "LINE", "source": "86", "target": "87", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 268.328, "length_ft": 450.0}, {"id": "L87", "rel_type": "LINE", "source": "87", "target": "88", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 175.0}, {"id": "L88", "rel_type": "LINE", "source": "87", "target": "89", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 178.885, "length_ft": 275.0}, {"id": "L89", "rel_type": "LINE", "source": "89", "target": "90", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 250.0}, {"id": "L9", "rel_type": "LINE", "source": "8", "target": "9", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 111.803, "length_ft": 225.0}, {"id": "L90", "rel_type": "LINE", "source": "89", "target": "91", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 134.164, "length_ft": 225.0}, {"id": "L91", "rel_type": "LINE", "source": "91", "target": "92", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 300.0}, {"id": "L92", "rel_type": "LINE", "source": "91", "target": "93", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 89.443, "length_ft": 225.0}, {"id": "L93", "rel_type": "LINE", "source": "93", "target": "94", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 44.721, "length_ft": 275.0}, {"id": "L94", "rel_type": "LINE", "source": "93", "target": "95", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 44.721, "length_ft": 300.0}, {"id": "L95", "rel_type": "LINE", "source": "95", "target": "96", "faulted": false, "status": null, "normal_state": null, "kva_limit": 828.6, "current_kva": 22.361, "length_ft": 200.0}, {"id": "L96", "rel_type": "LINE", "source": "97", "target": "98", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 134.164, "length_ft": 275.0}, {"id": "L97", "rel_type": "LINE", "source": "98", "target": "99", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 89.443, "length_ft": 550.0}, {"id": "L98", "rel_type": "LINE", "source": "99", "target": "100", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 44.721, "length_ft": 300.0}, {"id": "L99", "rel_type": "LINE", "source": "100", "target": "450", "faulted": false, "status": null, "normal_state": null, "kva_limit": 5728.2, "current_kva": 0.0, "length_ft": 800.0}, {"id": "REG1A", "rel_type": "LINE", "source": "150", "target": "150r", "faulted": false, "status": null, "normal_state": null, "kva_limit": 7500.0, "current_kva": 3993.162, "length_ft": 10.0}, {"id": "REG_160_160R", "rel_type": "LINE", "source": "160", "target": "160r", "faulted": false, "status": null, "normal_state": null, "kva_limit": 3000.0, "current_kva": 1623.33, "length_ft": 10.0}, {"id": "REG_25_25R", "rel_type": "LINE", "source": "25", "target": "25r", "faulted": false, "status": null, "normal_state": null, "kva_limit": 3000.0, "current_kva": 89.443, "length_ft": 10.0}, {"id": "REG_9_9R", "rel_type": "LINE", "source": "9", "target": "9r", "faulted": false, "status": null, "normal_state": null, "kva_limit": 3000.0, "current_kva": 67.082, "length_ft": 10.0}, {"id": "Sw1", "rel_type": "TIE_SWITCH", "source": "150r", "target": "149", "faulted": false, "status": "CLOSED", "normal_state": "CLOSED", "kva_limit": 5728.2, "current_kva": 3993.162, "length_ft": null}, {"id": "Sw10", "rel_type": "TIE_SWITCH", "source": "250", "target": "48", "faulted": false, "status": "OPEN", "normal_state": "OPEN", "kva_limit": 5728.2, "current_kva": 0.0, "length_ft": null}, {"id": "Sw2", "rel_type": "TIE_SWITCH", "source": "13", "target": "152", "faulted": false, "status": "CLOSED", "normal_state": "CLOSED", "kva_limit": 5728.2, "current_kva": 2251.595, "length_ft": null}, {"id": "Sw3", "rel_type": "TIE_SWITCH", "source": "18", "target": "135", "faulted": false, "status": "CLOSED", "normal_state": "CLOSED", "kva_limit": 5728.2, "current_kva": 891.861, "length_ft": null}, {"id": "Sw4", "rel_type": "TIE_SWITCH", "source": "60", "target": "160", "faulted": false, "status": "CLOSED", "normal_state": "CLOSED", "kva_limit": 5728.2, "current_kva": 1623.33, "length_ft": null}, {"id": "Sw5", "rel_type": "TIE_SWITCH", "source": "97", "target": "197", "faulted": false, "status": "CLOSED", "normal_state": "CLOSED", "kva_limit": 5728.2, "current_kva": 357.771, "length_ft": null}, {"id": "Sw6", "rel_type": "TIE_SWITCH", "source": "61", "target": "61s", "faulted": false, "status": "CLOSED", "normal_state": "CLOSED", "kva_limit": 5728.2, "current_kva": 0.0, "length_ft": null}, {"id": "Sw7", "rel_type": "TIE_SWITCH", "source": "151", "target": "300", "faulted": false, "status": "OPEN", "normal_state": "OPEN", "kva_limit": 5728.2, "current_kva": 0.0, "length_ft": null}, {"id": "Sw8", "rel_type": "TIE_SWITCH", "source": "54", "target": "94", "faulted": false, "status": "OPEN", "normal_state": "OPEN", "kva_limit": 828.6, "current_kva": 0.0, "length_ft": null}, {"id": "Sw9", "rel_type": "TIE_SWITCH", "source": "66", "target": "41", "faulted": false, "status": "OPEN", "normal_state": "OPEN", "kva_limit": 5728.2, "current_kva": 0.0, "length_ft": null}, {"id": "XFM1", "rel_type": "LINE", "source": "61s", "target": "610", "faulted": false, "status": null, "normal_state": null, "kva_limit": 225.0, "current_kva": 0.0, "length_ft": 10.0}]}</script>
+<script>
+const SVG_NS = "http://www.w3.org/2000/svg";
+let PLAN = null;
+let LAYER = "all";
+let FOCUSED_SW = null;
+let viewBox = { x: 0, y: 0, w: 6000, h: 4500 };
+let baseBox = { x: 0, y: 0, w: 6000, h: 4500 };
+
+function el(tag, attrs = {}, parent = null) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+}
+
+function pairKey(u, v) {
+  return u < v ? `${u}::${v}` : `${v}::${u}`;
+}
+
+function pathPairs(buses) {
+  const set = new Set();
+  for (let i = 0; i < buses.length - 1; i++) set.add(pairKey(buses[i], buses[i + 1]));
+  return set;
+}
+
+function computeBounds(nodes) {
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const n of nodes) {
+    if (n.x < minX) minX = n.x;
+    if (n.x > maxX) maxX = n.x;
+    if (n.y < minY) minY = n.y;
+    if (n.y > maxY) maxY = n.y;
+  }
+  return { minX, maxX, minY, maxY };
+}
+
+function render(plan) {
+  PLAN = plan;
+  const svg = document.getElementById("grid-svg");
+  svg.innerHTML = "";
+
+  const nodesById = Object.fromEntries(plan.nodes.map(n => [n.id, n]));
+  const bounds = computeBounds(plan.nodes);
+  const mapY = (y) => bounds.maxY - y + bounds.minY;
+
+  const pad = 420;
+  baseBox = {
+    x: bounds.minX - pad,
+    y: bounds.minY - pad,
+    w: (bounds.maxX - bounds.minX) + pad * 2,
+    h: (bounds.maxY - bounds.minY) + pad * 2,
+  };
+  viewBox = { ...baseBox };
+  applyViewBox();
+
+  const defs = el("defs", {}, svg);
+  const cross = el("pattern", { id: "strike-pat", width: "16", height: "16", patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("line", { x1: "0", y1: "0", x2: "0", y2: "16", stroke: "#ef4444", "stroke-width": "3" }, cross);
+
+  const gBase = el("g", { id: "layer-base" }, svg);
+  const gRej = el("g", { id: "layer-rejected" }, svg);
+  const gWin = el("g", { id: "layer-winner" }, svg);
+  const gNodes = el("g", { id: "layer-nodes" }, svg);
+  const gLabels = el("g", { id: "layer-labels" }, svg);
+
+  const winEdges = new Set();
+  for (const w of plan.winner) {
+    for (const k of pathPairs(w.restoration_path)) winEdges.add(k);
+  }
+
+  for (const e of plan.edges) {
+    const u = nodesById[e.source], v = nodesById[e.target];
+    if (!u || !v) continue;
+    const x1 = u.x, y1 = mapY(u.y), x2 = v.x, y2 = mapY(v.y);
+    const isFault = !!e.faulted;
+    const isTieOpen = e.rel_type === "TIE_SWITCH" && e.status === "OPEN";
+    const stroke = isFault ? "#f59e0b" : isTieOpen ? "#4b5563" : "#2d3b4d";
+    const line = el("line", {
+      x1, y1, x2, y2,
+      stroke,
+      "stroke-width": isFault ? 18 : 10,
+      "stroke-dasharray": isFault ? "36,24" : isTieOpen ? "18,18" : "none",
+      "stroke-linecap": "round",
+    }, gBase);
+    attachTip(line, () => {
+      const margin = (e.kva_limit - e.current_kva).toFixed(1);
+      return `<strong>${e.rel_type} ${e.id}</strong> (${e.source} - ${e.target})<br/>` +
+        `flow: ${e.current_kva.toFixed(1)} / ${e.kva_limit.toFixed(1)} kVA (headroom: ${margin} kVA)` +
+        (e.status ? `<br/>status: ${e.status}` : "") +
+        (e.faulted ? `<br/><span style="color:#f59e0b">FAULTED</span>` : "");
+    });
+    if (isFault) {
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const t = el("text", { x: mx, y: my - 34, fill: "#f59e0b", "font-size": "64", "font-weight": "700", "text-anchor": "middle" }, gLabels);
+      t.textContent = `FAULT ${e.id}`;
+    }
+  }
+
+  if (LAYER === "all" || LAYER === "rejected") {
+    plan.rejected.forEach((rej, idx) => {
+      if (FOCUSED_SW && FOCUSED_SW !== rej.tie_switch) return;
+      const offset = idx === 0 ? -18 : 18;
+      drawPathOverlay(gRej, rej.path_buses, nodesById, mapY, {
+        stroke: "#ef4444",
+        width: 20,
+        dash: "28,20",
+        opacity: 0.72,
+        offset,
+        strike: true,
+      });
+      const swEdge = plan.edges.find(e => e.id === rej.tie_switch);
+      if (swEdge && nodesById[swEdge.source] && nodesById[swEdge.target]) {
+        const mx = (nodesById[swEdge.source].x + nodesById[swEdge.target].x) / 2;
+        const my = mapY((nodesById[swEdge.source].y + nodesById[swEdge.target].y) / 2);
+        const bg = el("rect", { x: mx - 230, y: my - 88, width: 460, height: 64, fill: "#1b0d0e", stroke: "#ef4444", "stroke-width": 6 }, gLabels);
+        const lb = el("text", { x: mx, y: my - 46, fill: "#ef4444", "font-size": "46", "font-weight": "700", "text-anchor": "middle", "text-decoration": "line-through" }, gLabels);
+        lb.textContent = `${rej.tie_switch}: ${rej.rejection_reason}`;
+      }
+    });
+  }
+
+  if (LAYER === "all" || LAYER === "winner") {
+    plan.winner.forEach(w => {
+      if (FOCUSED_SW && FOCUSED_SW !== w.tie_switch) return;
+      drawPathOverlay(gWin, w.restoration_path, nodesById, mapY, {
+        stroke: "#22c55e",
+        width: 24,
+        dash: "none",
+        opacity: 0.95,
+        offset: 0,
+        strike: false,
+      });
+      const swEdge = plan.edges.find(e => e.id === w.tie_switch);
+      if (swEdge && nodesById[swEdge.source] && nodesById[swEdge.target]) {
+        const mx = (nodesById[swEdge.source].x + nodesById[swEdge.target].x) / 2;
+        const my = mapY((nodesById[swEdge.source].y + nodesById[swEdge.target].y) / 2);
+        el("rect", { x: mx - 220, y: my - 115, width: 440, height: 66, fill: "#0a2213", stroke: "#22c55e", "stroke-width": 7 }, gLabels);
+        const lb = el("text", { x: mx, y: my - 71, fill: "#22c55e", "font-size": "48", "font-weight": "700", "text-anchor": "middle" }, gLabels);
+        lb.textContent = `CLOSE ${w.tie_switch} (+${w.remaining_headroom_kva} kVA)`;
+      }
+    });
+  }
+
+  for (const n of plan.nodes) {
+    const cx = n.x, cy = mapY(n.y);
+    let r = 22, fill = n.energized ? "#8da2bb" : "#2b2118", stroke = n.energized ? "#1e293b" : "#f59e0b", sw = 6;
+    if (n.is_substation) { r = 46; fill = "#38bdf8"; stroke = "#e0f2fe"; sw = 10; }
+    else if (n.loto_id) { r = 40; fill = "#ef4444"; stroke = "#fee2e2"; sw = 10; }
+    else if (n.critical_load) { r = 42; fill = "#f59e0b"; stroke = "#fef3c7"; sw = 10; }
+
+    const c = el("circle", { cx, cy, r, fill, stroke, "stroke-width": sw }, gNodes);
+    attachTip(c, () =>
+      `<strong>Bus ${n.id}</strong> (${n.zone}, ${n.kv_base} kV)<br/>` +
+      `state: ${n.energized ? "ENERGIZED" : '<span style="color:#f59e0b">DARK ISLAND</span>'}<br/>` +
+      `spot load: ${n.load_kva.toFixed(1)} kVA` +
+      (n.critical_load ? `<br/><span style="color:#f59e0b">CRITICAL: ${n.critical_load}</span>` : "") +
+      (n.loto_id ? `<br/><span style="color:#ef4444">LOCKOUT: ${n.loto_id} (${n.loto_crew})</span>` : "")
+    );
+
+    if (n.is_substation || n.loto_id || n.critical_load || n.id === "151" || n.id === "300" || n.id === "54" || n.id === "94") {
+      const tag = n.is_substation ? "SUB 150" : n.loto_id ? `${n.loto_id} @ ${n.id}` : n.critical_load ? `HOSP @ ${n.id}` : n.id;
+      const color = n.is_substation ? "#38bdf8" : n.loto_id ? "#ef4444" : n.critical_load ? "#f59e0b" : "#94a3b8";
+      const dy = n.critical_load ? 88 : -54;
+      const t = el("text", { x: cx, y: cy + dy, fill: color, "font-size": "52", "font-weight": "700", "text-anchor": "middle" }, gLabels);
+      t.textContent = tag;
+    }
+  }
+
+  renderSidebar(plan);
+}
+
+function drawPathOverlay(parent, buses, nodesById, mapY, opts) {
+  const pts = buses.map(id => nodesById[id]).filter(Boolean).map(n => `${n.x + opts.offset},${mapY(n.y) + opts.offset}`);
+  if (pts.length < 2) return;
+  el("polyline", {
+    points: pts.join(" "),
+    fill: "none",
+    stroke: opts.stroke,
+    "stroke-width": opts.width,
+    "stroke-dasharray": opts.dash,
+    "stroke-opacity": opts.opacity,
+    "stroke-linejoin": "round",
+    "stroke-linecap": "round",
+  }, parent);
+  if (opts.strike) {
+    for (let i = 1; i < buses.length - 1; i += 2) {
+      const a = nodesById[buses[i]], b = nodesById[buses[i + 1]];
+      if (!a || !b) continue;
+      const mx = (a.x + b.x) / 2 + opts.offset;
+      const my = (mapY(a.y) + mapY(b.y)) / 2 + opts.offset;
+      el("line", { x1: mx - 35, y1: my - 35, x2: mx + 35, y2: my + 35, stroke: "#ef4444", "stroke-width": 10 }, parent);
+      el("line", { x1: mx - 35, y1: my + 35, x2: mx + 35, y2: my - 35, stroke: "#ef4444", "stroke-width": 10 }, parent);
+    }
+  }
+}
+
+function renderSidebar(plan) {
+  document.getElementById("db-pill").textContent = plan.database;
+  document.getElementById("st-buses").textContent = plan.blast_radius.isolated_buses;
+  document.getElementById("st-kva").textContent = `${plan.blast_radius.total_island_kva} kVA`;
+  document.getElementById("st-target").textContent = `Bus ${plan.target_bus_id}`;
+  document.getElementById("crit-name").textContent = (plan.blast_radius.dark_critical_loads || []).join(", ") || "NONE";
+
+  const auditEl = document.getElementById("audit-banner");
+  const auditSt = document.getElementById("audit-status");
+  if (plan.loto_audit.length === 0) {
+    auditEl.className = "banner ok";
+    auditSt.textContent = "CLEAR (0 TAGS IN ISLAND)";
+  } else {
+    auditEl.className = "banner warn";
+    auditSt.textContent = `BLOCKED (${plan.loto_audit.map(x => x.blocking_tag).join(", ")})`;
+  }
+
+  const cards = document.getElementById("cards");
+  cards.innerHTML = "";
+  const all = [
+    ...plan.winner.map(w => ({ kind: "winner", sw: w.tie_switch, hops: w.hops, margin: w.remaining_headroom_kva, reason: "LEGAL", detail: "Zero LOTO, radial & within thermal limit", path: w.restoration_path })),
+    ...plan.rejected.map(r => ({ kind: "rejected", sw: r.tie_switch, hops: r.hops, margin: r.margin_kva, reason: r.rejection_reason, detail: r.rejection_reason === "LOTO_BLOCKED" ? `Tags: ${(r.blocking_tags || []).join(",")} @ Bus ${(r.blocked_buses || []).join(",")}` : "Bottleneck < island load", path: r.path_buses })),
+  ];
+  all.sort((a, b) => a.hops - b.hops);
+
+  for (const c of all) {
+    const div = document.createElement("div");
+    div.className = `card ${c.kind}`;
+    const sign = c.margin >= 0 ? `+${c.margin}` : `${c.margin}`;
+    const mClass = c.kind === "winner" ? "pos" : c.margin < 0 ? "neg" : "strike";
+    div.innerHTML = `
+      <div class="card-head">
+        <span class="sw-name">${c.sw}</span>
+        <span class="tag ${c.kind === "winner" ? "win" : "rej"}">${c.reason}</span>
+      </div>
+      <div class="kv"><span class="k">Hops</span><span>${c.hops}</span></div>
+      <div class="kv"><span class="k">Margin</span><span class="v ${mClass}">${sign} kVA</span></div>
+      <div class="kv"><span class="k">Rule</span><span>${c.detail}</span></div>
+      <div class="path-preview">${c.path.join(" -> ")}</div>
+    `;
+    div.onclick = () => {
+      FOCUSED_SW = FOCUSED_SW === c.sw ? null : c.sw;
+      render(PLAN);
+    };
+    cards.appendChild(div);
+  }
+
+  const timings = document.getElementById("timings");
+  timings.innerHTML = Object.entries(plan.timings_ms)
+    .map(([k, v]) => `<div class="t-item"><div class="k">${k}</div><div class="v">${v.toFixed(2)} ms</div></div>`)
+    .join("");
+}
+
+function attachTip(target, htmlFn) {
+  const tip = document.getElementById("tooltip");
+  const pane = document.getElementById("canvas-pane");
+  target.addEventListener("mousemove", (ev) => {
+    const rect = pane.getBoundingClientRect();
+    tip.innerHTML = htmlFn();
+    tip.style.display = "block";
+    tip.style.left = `${Math.min(rect.width - 290, ev.clientX - rect.left + 12)}px`;
+    tip.style.top = `${Math.max(8, ev.clientY - rect.top - 12)}px`;
+  });
+  target.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+}
+
+function applyViewBox() {
+  document.getElementById("grid-svg").setAttribute("viewBox", `${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`);
+}
+
+function zoomBy(factor, cxFrac = 0.5, cyFrac = 0.5) {
+  const nw = viewBox.w / factor, nh = viewBox.h / factor;
+  viewBox.x += (viewBox.w - nw) * cxFrac;
+  viewBox.y += (viewBox.h - nh) * cyFrac;
+  viewBox.w = nw;
+  viewBox.h = nh;
+  applyViewBox();
+}
+
+function resetView() {
+  FOCUSED_SW = null;
+  viewBox = { ...baseBox };
+  applyViewBox();
+  if (PLAN) render(PLAN);
+}
+
+function setLayer(mode) {
+  LAYER = mode;
+  FOCUSED_SW = null;
+  ["all", "win", "rej"].forEach(id => document.getElementById(`btn-${id}`).classList.remove("active"));
+  document.getElementById(mode === "all" ? "btn-all" : mode === "winner" ? "btn-win" : "btn-rej").classList.add("active");
+  if (PLAN) render(PLAN);
+}
+
+(function setupPanZoom() {
+  const svg = document.getElementById("grid-svg");
+  let dragging = false, sx = 0, sy = 0, startBox = null;
+  svg.addEventListener("mousedown", (e) => { dragging = true; sx = e.clientX; sy = e.clientY; startBox = { ...viewBox }; });
+  window.addEventListener("mousemove", (e) => {
+    if (!dragging) return;
+    const rect = svg.getBoundingClientRect();
+    viewBox.x = startBox.x - (e.clientX - sx) * (startBox.w / rect.width);
+    viewBox.y = startBox.y - (e.clientY - sy) * (startBox.h / rect.height);
+    applyViewBox();
+  });
+  window.addEventListener("mouseup", () => { dragging = false; });
+  svg.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const rect = svg.getBoundingClientRect();
+    zoomBy(e.deltaY < 0 ? 1.15 : 0.87, (e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height);
+  }, { passive: false });
+})();
+
+document.getElementById("file-input").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  file.text().then(txt => {
+    render(JSON.parse(txt));
+    document.getElementById("source-status").textContent = `SOURCE: ${file.name} (MANUAL LOAD)`;
+  });
+});
+
+async function boot() {
+  const status = document.getElementById("source-status");
+  try {
+    const res = await fetch("./plan_output.json", { cache: "no-store" });
+    if (res.ok) {
+      render(await res.json());
+      status.textContent = "SOURCE: ./plan_output.json (LIVE HTTP)";
+      return;
+    }
+  } catch (_) {}
+  const embedded = JSON.parse(document.getElementById("plan-data").textContent || "{}");
+  if (embedded.nodes) {
+    render(embedded);
+    status.textContent = "SOURCE: EMBEDDED SNAPSHOT (OFFLINE file://)";
+  } else {
+    status.textContent = "SOURCE: NONE — RUN export_plan.py OR CLICK LOAD JSON";
+  }
+}
+boot();
+</script>
+</body>
+</html>

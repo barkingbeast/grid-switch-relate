@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "ieee123-grid-safety": {
+      "command": "relate",
+      "args": [
+        "serve",
+        "--mcp",
+        "stdio",
+        "--database",
+        "<ABSOLUTE_PATH_TO_REPO>\\ieee123.rl",
+        "--read-only"
+      ]
+    }
+  }
+}
+
