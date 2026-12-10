@@ -23,7 +23,12 @@ LINECODE_NORM_AMPS = {
 
 
 def kva_rating(amps: float, phases: int) -> float:
-    v = V_LN_KV if phases == 1 else NOMINAL_KV * math.sqrt(3.0)
+    if phases == 1:
+        v = V_LN_KV
+    elif phases == 2:
+        v = 2.0 * V_LN_KV
+    else:
+        v = NOMINAL_KV * math.sqrt(3.0)
     return round(v * amps * EMERG_FACTOR, 1)
 
 

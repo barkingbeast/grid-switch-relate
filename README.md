@@ -1,8 +1,17 @@
 # IEEE 123-Node Distribution Grid Switching Safety Pre-Screener
 
-An offline, read-only Relate graph safety pre-screener that finds legal tie-switch restoration paths on the IEEE 123-Node distribution grid—enforcing crew lockout tags, radiality, and cumulative thermal headroom directly in Cypher.
+An offline, read-only Relate graph safety pre-screener that finds legal tie-switch restoration paths on the IEEE 123-Node distribution grid—enforcing crew lockout tags, single tie-switch closure, and cumulative thermal headroom directly in Cypher. Radiality is asserted at build time and validated independently; Q2 enforces a single tie-switch closure.
 
 **Scope:** Offline topological safety & headroom pre-screener; pairs with OpenDSS for AC power flow (`0.95–1.05 pu` voltage verification). Not a transient stability or protection-coordination solver.
+
+---
+
+## How We Use Relate
+
+- **Mode:** single file (`ieee123.rl`)
+- **Why this mode:** the store is committed, so judges can inspect it and run the queries without a server.
+- **What the graph models:** buses, `LINE` and `TIE_SWITCH` edges, `CriticalLoad`, `LockoutTag`.
+- **Where the data lives:** `ieee123.rl` at the repo root.
 
 ---
 
@@ -49,7 +58,7 @@ All restoration logic executes in Relate Cypher with zero Python graph traversal
 - **Graph ingestion (`build_graph.py`):**
   - Parses all `130` buses (`x`, `y`, `kv_base`, spot `load_kva`), `123` `:LINE` segments (including regulator/transformer links), and real IEEE switches `Sw1`–`Sw8` (`Sw7` `151`–`300` and `Sw8` `54`–`94` normally open).
   - Adds two documented normally-open tie switches (`Sw10` `250`–`48`, `Sw9` `66`–`41`) so the `L114` (`135`–`35`) island has 3 distinct backup candidates alongside `Sw7`.
-  - Converts IEEE conductor ampacities (`530 A` for 336,400 ACSR, `230 A` for 1/0 ACSR 1-phase laterals, `165 A` for 1/0 AA underground) with OpenDSS `1.5x` emergency switching rating (`4.16 kV` 3-phase / `2.402 kV` 1-phase).
+  - Converts IEEE conductor ampacities (`530 A` for 336,400 ACSR, `230 A` for 1/0 ACSR 1-phase laterals, `165 A` for 1/0 AA underground) with OpenDSS `1.5x` emergency switching rating (`4.16 kV` 3-phase, `2 × 2.402 kV` 2-phase, `2.402 kV` 1-phase).
   - **Load conservation:** Radial BFS/DFS from Substation `150` asserts root `L115`/`REG1A` flow equals the sum of all parsed spot loads (`3993.16 kVA`).
 - **Committed AC power-flow validation (`validation_result.json` via `opendss_validate.py`):**
   - Fault opened: `L114` (`135`–`35`) | Tie switch closed: `Sw7` (`151`–`300`)

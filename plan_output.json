@@ -112,10 +112,10 @@
   ],
   "loto_audit": [],
   "timings_ms": {
-    "Q1": 176.205,
-    "Q2": 2.556,
-    "Q3": 3.006,
-    "Q4": 6.699
+    "Q1": 135.29,
+    "Q2": 3.408,
+    "Q3": 3.998,
+    "Q4": 5.421
   },
   "nodes": [
     {
@@ -2380,7 +2380,7 @@
       "faulted": false,
       "status": null,
       "normal_state": null,
-      "kva_limit": 5728.2,
+      "kva_limit": 3818.8,
       "current_kva": 89.443,
       "length_ft": 350.0
     },
@@ -2404,7 +2404,7 @@
       "faulted": false,
       "status": null,
       "normal_state": null,
-      "kva_limit": 5728.2,
+      "kva_limit": 3818.8,
       "current_kva": 44.721,
       "length_ft": 275.0
     },
@@ -2512,7 +2512,7 @@
       "faulted": false,
       "status": null,
       "normal_state": null,
-      "kva_limit": 5728.2,
+      "kva_limit": 3818.8,
       "current_kva": 89.443,
       "length_ft": 650.0
     },
