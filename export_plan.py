@@ -50,6 +50,35 @@ RETURN r.id AS id,
 ORDER BY r.id
 """
 
+BUS_TELEMETRY_CYPHER = """
+MATCH (sub:Substation {status: 'ENERGIZED'}), (b:Bus)
+OPTIONAL MATCH p = (sub)((:Bus)-[:LINE|TIE_SWITCH]-(:Bus)){0,40}(b)
+WHERE ALL(r IN relationships(p) WHERE NOT (r.id IN $fault_ids))
+  AND NONE(n IN nodes(p) WHERE n.id IN $loto_buses)
+  AND size([r IN relationships(p) WHERE type(r) = 'TIE_SWITCH' AND r.status = 'OPEN']) <= 1
+WITH b, p,
+     [r IN relationships(p) WHERE type(r) = 'TIE_SWITCH' AND r.status = 'OPEN'] AS opens,
+     reduce(m = 1e9, r IN relationships(p) |
+       CASE WHEN (r.kva_limit - r.current_kva) < m
+            THEN (r.kva_limit - r.current_kva) ELSE m END
+     ) AS bottleneck_kva,
+     reduce(d = 0.0, r IN relationships(p) | d + coalesce(r.length_ft, 0.0)) AS dist_ft
+WHERE p IS NULL OR size(opens) = 0 OR opens[0].id IN $legal_switches
+WITH b, size(opens) AS open_ties, length(p) AS hops,
+     round(dist_ft, 1) AS dist_ft, round(bottleneck_kva, 1) AS bottleneck_kva,
+     CASE WHEN size(opens) > 0 THEN opens[0].id ELSE null END AS via_sw
+ORDER BY b.id, open_ties ASC, hops ASC, bottleneck_kva DESC
+WITH b.id AS id,
+     head(collect(CASE WHEN hops IS NULL THEN null ELSE {
+       hops: hops,
+       dist_ft: dist_ft,
+       open_ties: open_ties,
+       bottleneck_kva: bottleneck_kva,
+       via_sw: via_sw
+     } END)) AS best
+RETURN id, best
+"""
+
 
 def load_queries():
     queries = {}
@@ -73,12 +102,22 @@ def main():
         r4 = db.execute(queries["Q4"], {"target_bus_id": TARGET_BUS_ID})
         nodes = db.execute(NODES_CYPHER).data
         edges = db.execute(EDGES_CYPHER).data
+        fault_ids = sorted({e["id"] for e in edges if e["faulted"]})
+        loto_buses = sorted({n["id"] for n in nodes if n["loto_id"]})
+        legal_switches = [w["tie_switch"] for w in r2.data]
+        r_tel = db.execute(
+            BUS_TELEMETRY_CYPHER,
+            {"fault_ids": fault_ids, "loto_buses": loto_buses, "legal_switches": legal_switches},
+        )
+        bus_telemetry = {row["id"]: row["best"] for row in r_tel.data if row["best"] is not None}
     finally:
         db.close()
 
     payload = {
         "database": DB_PATH.name,
         "target_bus_id": TARGET_BUS_ID,
+        "fault_ids": fault_ids,
+        "loto_buses": loto_buses,
         "blast_radius": blast,
         "winner": r2.data,
         "rejected": r3.data,
@@ -91,6 +130,7 @@ def main():
         },
         "nodes": nodes,
         "edges": edges,
+        "bus_telemetry": bus_telemetry,
     }
     encoded = json.dumps(payload, indent=2)
     OUT_PATH.write_text(encoded + "\n", encoding="utf-8")

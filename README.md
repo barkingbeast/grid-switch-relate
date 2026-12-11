@@ -77,7 +77,17 @@ python mcp_smoke_test.py # Q2 winner + Q5 write rejection over MCP stdio
 python export_plan.py    # refresh plan_output.json and the embedded snapshot
 ```
 
-Open `view_plan.html` directly in a browser (`file://`, zero external dependencies, works offline). Keys: `1/2/3` layers, `F` fit, `Esc` clear focus.
+Open `view_plan.html` directly in a browser (`file://`, zero external dependencies, works offline). Keys: `1/2/3` layers, `F` fit, `Esc` clear focus. Hovering any bus displays Cypher-computed path distance (`ft`/miles), hop count, thermal bottleneck, and crew switching ETA from Substation `150`.
+
+### Interactive Live What-If Mode (Zero Custom Backend)
+
+Run Relate's built-in read-only HTTP Query API alongside `view_plan.html` to recompute Q1–Q4 and per-bus telemetry dynamically in Cypher as you click `FAULT LINE`, `TOGGLE LOTO`, or `SET TARGET`, or click `TEST WRITE LOCK` to observe the live `42N18: WriteOnReadOnlyAccessDatabase` engine refusal:
+
+```bash
+relate serve --database ieee123.rl --http 7474 --origin "*" --auth none --read-only
+```
+
+Then open `view_plan.html` and click `CONNECT :7474` (or let it auto-detect localhost:7474).
 
 ### Optional AC Power-Flow Proof (OpenDSS)
 

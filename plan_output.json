@@ -1,6 +1,12 @@
 {
   "database": "ieee123.rl",
   "target_bus_id": "47",
+  "fault_ids": [
+    "L114"
+  ],
+  "loto_buses": [
+    "250"
+  ],
   "blast_radius": {
     "isolated_buses": 18,
     "total_island_kva": 891.9,
@@ -112,10 +118,10 @@
   ],
   "loto_audit": [],
   "timings_ms": {
-    "Q1": 135.29,
-    "Q2": 3.408,
-    "Q3": 3.998,
-    "Q4": 5.421
+    "Q1": 159.103,
+    "Q2": 3.67,
+    "Q3": 3.665,
+    "Q4": 5.029
   },
   "nodes": [
     {
@@ -3536,5 +3542,910 @@
       "current_kva": 0.0,
       "length_ft": 10.0
     }
-  ]
+  ],
+  "bus_telemetry": {
+    "1": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 410.0,
+      "hops": 3,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "10": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1820.0,
+      "hops": 9,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "100": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 4770.0,
+      "hops": 19,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "101": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 3895.0,
+      "hops": 18,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "102": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 4120.0,
+      "hops": 19,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "103": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 4445.0,
+      "hops": 20,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "104": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 5145.0,
+      "hops": 21,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "105": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 4170.0,
+      "hops": 19,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "106": {
+      "bottleneck_kva": 739.2,
+      "dist_ft": 4395.0,
+      "hops": 20,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "107": {
+      "bottleneck_kva": 739.2,
+      "dist_ft": 4970.0,
+      "hops": 21,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "108": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 4495.0,
+      "hops": 20,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "109": {
+      "bottleneck_kva": 672.1,
+      "dist_ft": 4945.0,
+      "hops": 21,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "11": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1820.0,
+      "hops": 9,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "110": {
+      "bottleneck_kva": 672.1,
+      "dist_ft": 5245.0,
+      "hops": 22,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "111": {
+      "bottleneck_kva": 672.1,
+      "dist_ft": 5820.0,
+      "hops": 23,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "112": {
+      "bottleneck_kva": 672.1,
+      "dist_ft": 5370.0,
+      "hops": 23,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "113": {
+      "bottleneck_kva": 672.1,
+      "dist_ft": 5895.0,
+      "hops": 24,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "114": {
+      "bottleneck_kva": 672.1,
+      "dist_ft": 6220.0,
+      "hops": 25,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "12": {
+      "bottleneck_kva": 806.2,
+      "dist_ft": 1135.0,
+      "hops": 6,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "13": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 1210.0,
+      "hops": 6,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "135": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 2035.0,
+      "hops": 8,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "14": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1570.0,
+      "hops": 8,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "149": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 10.0,
+      "hops": 2,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "15": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1460.0,
+      "hops": 8,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "150": {
+      "bottleneck_kva": 1000000000.0,
+      "dist_ft": 0.0,
+      "hops": 0,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "150r": {
+      "bottleneck_kva": 3506.8,
+      "dist_ft": 10.0,
+      "hops": 1,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "151": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5495.0,
+      "hops": 22,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "152": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 1210.0,
+      "hops": 7,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "16": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1835.0,
+      "hops": 9,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "160": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 3035.0,
+      "hops": 13,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "160r": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 3045.0,
+      "hops": 14,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "17": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1810.0,
+      "hops": 9,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "18": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 2035.0,
+      "hops": 7,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "19": {
+      "bottleneck_kva": 739.2,
+      "dist_ft": 2285.0,
+      "hops": 8,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "197": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 3645.0,
+      "hops": 17,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "2": {
+      "bottleneck_kva": 806.2,
+      "dist_ft": 585.0,
+      "hops": 4,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "20": {
+      "bottleneck_kva": 739.2,
+      "dist_ft": 2610.0,
+      "hops": 9,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "21": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 2335.0,
+      "hops": 8,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "22": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 2860.0,
+      "hops": 9,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "23": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 2585.0,
+      "hops": 9,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "24": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 3135.0,
+      "hops": 10,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "25": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 2860.0,
+      "hops": 10,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "25r": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 2870.0,
+      "hops": 11,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "26": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 3220.0,
+      "hops": 12,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "27": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 3495.0,
+      "hops": 13,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "28": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 3060.0,
+      "hops": 11,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "29": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 3360.0,
+      "hops": 12,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "3": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 660.0,
+      "hops": 4,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "30": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 3710.0,
+      "hops": 13,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "300": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5495.0,
+      "hops": 21,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "31": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 3445.0,
+      "hops": 13,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "32": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 3745.0,
+      "hops": 14,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "33": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 3995.0,
+      "hops": 14,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "34": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1360.0,
+      "hops": 7,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "35": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 7695.0,
+      "hops": 30,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "36": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 8345.0,
+      "hops": 31,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "37": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 8645.0,
+      "hops": 32,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "38": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 8595.0,
+      "hops": 32,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "39": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 8920.0,
+      "hops": 33,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "4": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 860.0,
+      "hops": 5,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "40": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 7445.0,
+      "hops": 29,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "41": {
+      "bottleneck_kva": 806.2,
+      "dist_ft": 7770.0,
+      "hops": 30,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "42": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 7195.0,
+      "hops": 28,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "43": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 7695.0,
+      "hops": 29,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "44": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 6995.0,
+      "hops": 27,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "45": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 7195.0,
+      "hops": 28,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "450": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5570.0,
+      "hops": 20,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "46": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 7495.0,
+      "hops": 29,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "47": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 6745.0,
+      "hops": 26,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "48": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 6895.0,
+      "hops": 27,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "49": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 6495.0,
+      "hops": 25,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "5": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 985.0,
+      "hops": 5,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "50": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 6245.0,
+      "hops": 24,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "51": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5995.0,
+      "hops": 23,
+      "open_ties": 1,
+      "via_sw": "Sw7"
+    },
+    "52": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 1610.0,
+      "hops": 8,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "53": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 1810.0,
+      "hops": 9,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "54": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 1935.0,
+      "hops": 10,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "55": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 2210.0,
+      "hops": 11,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "56": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 2485.0,
+      "hops": 12,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "57": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 2285.0,
+      "hops": 11,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "58": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 2535.0,
+      "hops": 12,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "59": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 2785.0,
+      "hops": 13,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "6": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1235.0,
+      "hops": 6,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "60": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 3035.0,
+      "hops": 12,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "61": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 3585.0,
+      "hops": 13,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "610": {
+      "bottleneck_kva": 225.0,
+      "dist_ft": 3595.0,
+      "hops": 15,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "61s": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 3585.0,
+      "hops": 14,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "62": {
+      "bottleneck_kva": 1356.3,
+      "dist_ft": 3285.0,
+      "hops": 13,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "63": {
+      "bottleneck_kva": 1356.3,
+      "dist_ft": 3460.0,
+      "hops": 14,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "64": {
+      "bottleneck_kva": 1356.3,
+      "dist_ft": 3810.0,
+      "hops": 15,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "65": {
+      "bottleneck_kva": 1356.3,
+      "dist_ft": 4235.0,
+      "hops": 16,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "66": {
+      "bottleneck_kva": 1356.3,
+      "dist_ft": 4560.0,
+      "hops": 17,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "67": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 3395.0,
+      "hops": 15,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "68": {
+      "bottleneck_kva": 694.4,
+      "dist_ft": 3595.0,
+      "hops": 16,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "69": {
+      "bottleneck_kva": 694.4,
+      "dist_ft": 3870.0,
+      "hops": 17,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "7": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 710.0,
+      "hops": 4,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "70": {
+      "bottleneck_kva": 694.4,
+      "dist_ft": 4195.0,
+      "hops": 18,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "71": {
+      "bottleneck_kva": 694.4,
+      "dist_ft": 4470.0,
+      "hops": 19,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "72": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 3670.0,
+      "hops": 16,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "73": {
+      "bottleneck_kva": 694.4,
+      "dist_ft": 3945.0,
+      "hops": 17,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "74": {
+      "bottleneck_kva": 694.4,
+      "dist_ft": 4295.0,
+      "hops": 18,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "75": {
+      "bottleneck_kva": 694.4,
+      "dist_ft": 4695.0,
+      "hops": 19,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "76": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 3870.0,
+      "hops": 17,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "77": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 4270.0,
+      "hops": 18,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "78": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 4370.0,
+      "hops": 19,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "79": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 4595.0,
+      "hops": 20,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "8": {
+      "bottleneck_kva": 1735.0,
+      "dist_ft": 910.0,
+      "hops": 5,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "80": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 4845.0,
+      "hops": 20,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "81": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5020.0,
+      "hops": 21,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "82": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5270.0,
+      "hops": 22,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "83": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5520.0,
+      "hops": 23,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "84": {
+      "bottleneck_kva": 761.5,
+      "dist_ft": 5695.0,
+      "hops": 22,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "85": {
+      "bottleneck_kva": 761.5,
+      "dist_ft": 6170.0,
+      "hops": 23,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "86": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 4570.0,
+      "hops": 18,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "87": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5020.0,
+      "hops": 19,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "88": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 5195.0,
+      "hops": 20,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "89": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5295.0,
+      "hops": 20,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "9": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1135.0,
+      "hops": 6,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "90": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 5545.0,
+      "hops": 21,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "91": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5520.0,
+      "hops": 21,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "92": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 5820.0,
+      "hops": 22,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "93": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 5745.0,
+      "hops": 22,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "94": {
+      "bottleneck_kva": 783.9,
+      "dist_ft": 6020.0,
+      "hops": 23,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "95": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 6045.0,
+      "hops": 23,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "96": {
+      "bottleneck_kva": 806.2,
+      "dist_ft": 6245.0,
+      "hops": 24,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "97": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 3645.0,
+      "hops": 16,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "98": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 3920.0,
+      "hops": 17,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "99": {
+      "bottleneck_kva": 1376.7,
+      "dist_ft": 4470.0,
+      "hops": 18,
+      "open_ties": 0,
+      "via_sw": null
+    },
+    "9r": {
+      "bottleneck_kva": 716.8,
+      "dist_ft": 1145.0,
+      "hops": 7,
+      "open_ties": 0,
+      "via_sw": null
+    }
+  }
 }
