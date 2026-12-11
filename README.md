@@ -58,10 +58,10 @@ All restoration-time logic executes in Relate Cypher, with no Python graph trave
 
 | Query | Purpose | Mechanism | Latency | Observed Result |
 | --- | --- | --- | --- | --- |
-| **Q1** | Outage blast radius and lost critical load | `{0,30}` non-faulted closed reachability from `:Substation` `150` | `135.29 ms` | `18` isolated buses, `891.9 kVA`, `["Mercy General Hospital"]` |
-| **Q2** | Constrained legal restoration winner | `{1,30}`, `NONE(EXISTS LOTO)`, `single()` OPEN `TIE_SWITCH`, `reduce()` bottleneck, `head(collect({...}))` | `3.41 ms` | `Sw7`, `26` hops, `+484.8 kVA` |
-| **Q3** | Rejected-path diagnostics | Tags failed candidates `LOTO_BLOCKED` or `THERMAL_OVERLOAD` | `4.00 ms` | `Sw10` (`LOTO-412` @ `250`), `Sw9` (`-85.7 kVA`) |
-| **Q4** | Island-wide lateral lockout audit | `{0,15}` closed reachability inside the island, checking `:LOCKS_OUT` | `5.42 ms` | `0` blocking tags (clean); catches an injected `LOTO-999` @ Bus `39` |
+| **Q1** | Outage blast radius and lost critical load | `{0,30}` non-faulted closed reachability from `:Substation` `150` | `159.10 ms` | `18` isolated buses, `891.9 kVA`, `["Mercy General Hospital"]` |
+| **Q2** | Constrained legal restoration winner | `{1,30}`, `NONE(EXISTS LOTO)`, `single()` OPEN `TIE_SWITCH`, `reduce()` bottleneck, `head(collect({...}))` | `3.67 ms` | `Sw7`, `26` hops, `+484.8 kVA` |
+| **Q3** | Rejected-path diagnostics | Tags failed candidates `LOTO_BLOCKED` or `THERMAL_OVERLOAD` | `3.67 ms` | `Sw10` (`LOTO-412` @ `250`), `Sw9` (`-85.7 kVA`) |
+| **Q4** | Island-wide lateral lockout audit | `{0,15}` closed reachability inside the island, checking `:LOCKS_OUT` | `5.03 ms` | `0` blocking tags (clean); catches an injected `LOTO-999` @ Bus `39` |
 | **Q5** | Adversarial write rejection | `SET l.active = false` against the `--read-only` store | Engine refusal | CLI exit `6` (`WriteOnReadOnlyAccessDatabase`); MCP `isError: true`; SHA-256 unchanged |
 
 ---
