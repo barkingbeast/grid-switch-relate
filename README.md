@@ -81,7 +81,7 @@ Open `view_plan.html` directly in a browser (`file://`, zero external dependenci
 
 ### Interactive Live What-If Mode (Zero Custom Backend)
 
-Run Relate's built-in read-only HTTP Query API alongside `view_plan.html` to recompute Q1–Q4 and per-bus telemetry dynamically in Cypher as you click `FAULT LINE`, `TOGGLE LOTO`, or `SET TARGET`, or click `TEST WRITE LOCK` to observe the live `42N18: WriteOnReadOnlyAccessDatabase` engine refusal:
+Run Relate's built-in read-only HTTP Query API alongside `view_plan.html` to recompute Q1–Q4 and per-bus telemetry dynamically via parameterized read-only Cypher queries (never mutating `ieee123.rl`) as you click `FAULT LINE`, `TOGGLE LOTO`, or `SET TARGET`, or click `TEST WRITE LOCK` to observe the live `42N18: WriteOnReadOnlyAccessDatabase` engine refusal:
 
 ```bash
 relate serve --database ieee123.rl --http 7474 --origin "*" --auth none --read-only
